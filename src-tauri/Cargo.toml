@@ -1,0 +1,53 @@
+[package]
+name = "webdav-server-gui"
+version = "1.0.0"
+description = "Windows WebDAV Server with GUI"
+authors = ["WebDAV Server"]
+edition = "2021"
+rust-version = "1.85"
+
+[lib]
+name = "webdav_server_gui_lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "net", "fs", "io-util"] }
+axum = "0.8"
+axum-server = { version = "0.9", features = ["tls-rustls-ring"] }
+dav-server = { version = "0.12", default-features = false, features = ["localfs", "proppatch"] }
+bytes = "1"
+futures-util = "0.3"
+argon2 = "0.6"
+base64 = "0.23"
+ipnet = "2"
+rcgen = "0.14"
+chrono = "0.4"
+uuid = { version = "1", features = ["v4"] }
+log = "0.4"
+zip = { version = "9", default-features = false }
+if-addrs = "0.16"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+tauri-winrt-notification = "0.8"
+windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_System_Registry"] }
+
+[features]
+# Tauri CLI enables this feature for release/production builds so that the
+# frontend assets are embedded from `frontendDist` instead of loading devUrl.
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.release]
+panic = "abort"
+codegen-units = 4
+lto = false
+strip = true
